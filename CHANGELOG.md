@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- The credential's **Test** button checks the connection against the imejis
+  profile endpoint, so a working sign-in shows "Connection tested successfully".
+
 ## 0.1.2
 
 - Published through npm trusted publishing (GitHub OIDC), with no npm token.

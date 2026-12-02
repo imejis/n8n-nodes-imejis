@@ -1,4 +1,4 @@
-import type { ICredentialType, INodeProperties } from 'n8n-workflow';
+import type { ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow';
 
 /**
  * Sign in with imejis. n8n registers its own OAuth client with imejis's
@@ -32,4 +32,12 @@ export class ImejisOAuth2Api implements ICredentialType {
 			default: 'https://api.imejis.io',
 		},
 	];
+
+	/** "Test" on the credential: who is signed in, the same call the nodes rely on. */
+	test: ICredentialTestRequest = {
+		request: {
+			baseURL: 'https://api.imejis.io',
+			url: '/auth/buildbase/oauth2/profile',
+		},
+	};
 }
