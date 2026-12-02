@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.1
+
+First published release. Same as 0.1.0, plus `publishConfig` so npm
+accepts the provenance publish (0.1.0 was tagged but never reached npm).
+
+## 0.1.0 (not published)
 
 First release of the imejis node for n8n.
 
