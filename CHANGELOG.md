@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Published through npm trusted publishing (GitHub OIDC), with no npm token.
+- `repository.url` in the `git+https` form npm expects.
+
 ## 0.1.1
 
 First published release. Same as 0.1.0, plus `publishConfig` so npm

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-imejis",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "imejis for n8n: render images from imejis designs with the text, images and data each workflow provides.",
   "license": "MIT",
   "homepage": "https://imejis.io",
@@ -16,7 +16,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/imejis/n8n-nodes-imejis.git"
+    "url": "git+https://github.com/imejis/n8n-nodes-imejis.git"
   },
   "scripts": {
     "build": "n8n-node build",
