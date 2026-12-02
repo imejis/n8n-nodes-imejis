@@ -1,0 +1,12 @@
+{
+	"node": "n8n-nodes-imejis.imejisTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Utility"],
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://github.com/imejis/n8n-nodes-imejis?tab=readme-ov-file#credentials" }
+		],
+		"primaryDocumentation": [{ "url": "https://github.com/imejis/n8n-nodes-imejis?tab=readme-ov-file" }]
+	}
+}
