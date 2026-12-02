@@ -100,6 +100,9 @@ const renderOnly = { show: { resource: ['image'] } };
 const generateOnly = { show: { resource: ['image'], operation: ['generate'] } };
 const allSizesOnly = { show: { resource: ['image'], operation: ['generateAllSizes'] } };
 
+/** The design's own size; the render host's default when no variation is sent. */
+const MAIN_SIZE = 'master';
+
 export class Imejis implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'imejis',
@@ -169,10 +172,10 @@ export class Imejis implements INodeType {
 				displayName: 'Size Name or ID',
 				name: 'size',
 				type: 'options',
-				default: '',
+				default: MAIN_SIZE,
 				description:
-					'For designs with several sizes. Leave empty for the design’s main size. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-				typeOptions: { loadOptionsMethod: 'getSizes', loadOptionsDependsOn: ['designId.value'] },
+					'For designs with several sizes. "Main size" renders the design as designed. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+				typeOptions: { loadOptionsMethod: 'getSizeChoices', loadOptionsDependsOn: ['designId.value'] },
 				displayOptions: generateOnly,
 			},
 			{
@@ -343,6 +346,24 @@ export class Imejis implements INodeType {
 					value: v.id,
 				}));
 			},
+			/**
+			 * The single-size picker: the design's sizes, always including the main
+			 * size, so the default is a listed value even for a design with no size
+			 * variations (n8n rejects an options value that is not in the list).
+			 */
+			async getSizeChoices(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				const designId = this.getNodeParameter('designId', undefined, {
+					extractValue: true,
+				}) as string;
+				const main = { name: 'Main Size', value: MAIN_SIZE };
+				if (!designId) return [main];
+				const { variations } = await loadDesign.call(this, designId);
+				const options = variations.map((v) => ({
+					name: v.width && v.height ? `${v.name} (${v.width}×${v.height})` : v.name,
+					value: v.id,
+				}));
+				return variations.some((v) => v.id === MAIN_SIZE) ? options : [main, ...options];
+			},
 		},
 		resourceMapping: {
 			async getDesignFields(this: ILoadOptionsFunctions): Promise<ResourceMapperFields> {
@@ -479,7 +500,7 @@ async function generateImage(this: IExecuteFunctions, i: number): Promise<INodeE
 	);
 	const qs: IDataObject = { ...formatParams };
 	const size = this.getNodeParameter('size', i, '') as string;
-	if (size && size !== 'master') qs.variation = size;
+	if (size && size !== MAIN_SIZE) qs.variation = size;
 	const output = this.getNodeParameter('output', i, DELIVERY.FILE) as string;
 	const delivery = toRenderDelivery(output);
 	qs.delivery = delivery;

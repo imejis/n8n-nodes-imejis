@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Fix: **Generate Image**'s size picker no longer shows 'The value "" is not
+  supported'. It now defaults to **Main Size**, which is always in the list,
+  even for designs without size variations.
+
 ## 0.1.3
 
 - The credential's **Test** button checks the connection against the imejis
