@@ -4,12 +4,18 @@
 /**
  * Where every integration talks to imejis, and how each call is shaped.
  *
- * All of these live on the API host and take the OAuth Bearer token that the
- * BuildBase app-bridge mints (`/auth/buildbase/oauth2/token`). The render host
- * (`render.imejis.io`) takes only the `dma-api-key` render key, so an OAuth
- * integration renders through the API host's `/designs/v2/{id}/export*` family
- * instead. Each export costs one render from the workspace quota and is
- * refunded if the render fails.
+ * The API-host calls take the OAuth Bearer token that the BuildBase app-bridge
+ * mints (`/auth/buildbase/oauth2/token`). The render host (`render.imejis.io`)
+ * takes only the `dma-api-key` render key, so an OAuth integration fetches or
+ * creates one of the account's render keys over the API host (`apiKeys`,
+ * `apiKeysCreate`) and renders on the render host with it (`renderEndpoints`).
+ * The API host's own `/designs/v2/{id}/export*` routes only render designs the
+ * connected person owns. Each render costs one unit of the workspace's render
+ * quota and is refunded if it fails.
+ *
+ * The render-contract values below (formats, quality, expiry, bulk cap, render
+ * controls) mirror `@imejis/shared`; `test/shared-contract.test.ts` fails if
+ * they drift.
  */
 
 export const DEFAULT_API_BASE_URL = 'https://api.imejis.io';

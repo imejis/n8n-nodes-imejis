@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+- README: a Usage section with a main worked example and variations (file,
+  private link, one image per row, bulk sizes, find, trigger, AI Agent tool),
+  each with its output shape, plus a quick check for reviewers.
+
 ## 0.1.4
 
 - Fix: **Generate Image**'s size picker no longer shows 'The value "" is not
