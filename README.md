@@ -32,13 +32,14 @@ You want a hosted PNG for each one, to post on social media.
 
 1. Add **imejis** and choose **Image > Generate**.
 2. **Design**: pick it **From List** (or switch to **By ID** and paste the ID).
-3. **Size**: leave **Main Size**.
-4. **Design Fields**: fill only the layers you want to change. Empty fields
+3. **Design Fields**: fill only the layers you want to change. Empty fields
    keep the design's own values.
    - `headline: Text` → `{{ $json.title }}`
    - `logo: Image` → `{{ $json.authorPhoto }}` (any public image URL)
-5. **Format**: `PNG`.
-6. **Output**: `Public URL`.
+4. **Format**: `PNG`.
+5. **Output**: `Public URL`.
+6. **Options** (optional): **Add option > Size** renders another size of the
+   design. Without it, the node renders the **Main Size**.
 
 Output, one item per input item:
 
@@ -72,7 +73,7 @@ Nothing is stored on imejis.
 }
 ```
 
-Use `JPEG` with **Quality** (1 to 100) for smaller files, `WebP`, or `PDF`.
+Use `JPEG` for smaller files (set **Options > JPEG Quality**, 1 to 100), `WebP`, or `PDF`.
 
 ### Variation 2: a private link that expires
 
@@ -103,7 +104,8 @@ For a design with size variations (for example square, story and banner),
 choose **Image > Generate in All Sizes**.
 
 1. **Design** and **Design Fields** as in the main example.
-2. **Sizes**: leave empty for every size, or pick some (at most 25).
+2. **Options > Sizes** (optional): leave it out for every size, or pick some
+   (at most 25).
 3. **Output**: `Public URL` or `Private URL`.
 
 One call renders them all and returns one item with an entry per size:

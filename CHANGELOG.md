@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6
+
+- **Size** (Generate), **Sizes** (Generate in All Sizes) and **JPEG Quality**
+  move into an **Options** collection, as n8n's review asked. JPEG Quality
+  still shows only when Format is JPEG. **Format** no longer accepts an
+  expression. Workflows that set these at the top level need them set again
+  under Options.
+
 ## 0.1.5
 
 - README: a Usage section with a main worked example and variations (file,

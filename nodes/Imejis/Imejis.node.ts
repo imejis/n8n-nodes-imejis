@@ -169,25 +169,6 @@ export class Imejis implements INodeType {
 			},
 			{ ...designParam, displayOptions: renderOnly },
 			{
-				displayName: 'Size Name or ID',
-				name: 'size',
-				type: 'options',
-				default: MAIN_SIZE,
-				description:
-					'For designs with several sizes. "Main size" renders the design as designed. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-				typeOptions: { loadOptionsMethod: 'getSizeChoices', loadOptionsDependsOn: ['designId.value'] },
-				displayOptions: generateOnly,
-			},
-			{
-				displayName: 'Size Names or IDs',
-				name: 'sizes',
-				type: 'multiOptions',
-				default: [],
-				description: `The sizes to render, at most ${BULK_MAX_ITEMS}. Leave empty for every size the design has. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.`,
-				typeOptions: { loadOptionsMethod: 'getSizes', loadOptionsDependsOn: ['designId.value'] },
-				displayOptions: allSizesOnly,
-			},
-			{
 				displayName: 'Design Fields',
 				name: 'fields',
 				type: 'resourceMapper',
@@ -212,6 +193,7 @@ export class Imejis implements INodeType {
 				displayName: 'Format',
 				name: 'format',
 				type: 'options',
+				noDataExpression: true,
 				options: [
 					{ name: 'PNG', value: 'png' },
 					{ name: 'JPEG', value: 'jpeg' },
@@ -220,14 +202,6 @@ export class Imejis implements INodeType {
 				],
 				default: 'png',
 				displayOptions: renderOnly,
-			},
-			{
-				displayName: 'JPEG Quality',
-				name: 'quality',
-				type: 'number',
-				typeOptions: { minValue: QUALITY_MIN, maxValue: QUALITY_MAX },
-				default: 90,
-				displayOptions: { show: { resource: ['image'], format: ['jpeg'] } },
 			},
 			{
 				displayName: 'Output',
@@ -299,6 +273,50 @@ export class Imejis implements INodeType {
 						bulkOutput: [DELIVERY.SIGNED],
 					},
 				},
+			},
+			{
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add option',
+				default: {},
+				displayOptions: renderOnly,
+				options: [
+					{
+						displayName: 'JPEG Quality',
+						name: 'quality',
+						type: 'number',
+						typeOptions: { minValue: QUALITY_MIN, maxValue: QUALITY_MAX },
+						default: 90,
+						description: 'From 1 to 100. Only used when Format is JPEG.',
+						displayOptions: { show: { '/format': ['jpeg'] } },
+					},
+					{
+						displayName: 'Size Name or ID',
+						name: 'size',
+						type: 'options',
+						default: MAIN_SIZE,
+						description:
+							'For designs with several sizes. "Main size" renders the design as designed. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+						typeOptions: {
+							loadOptionsMethod: 'getSizeChoices',
+							loadOptionsDependsOn: ['designId.value'],
+						},
+						displayOptions: { show: { '/operation': ['generate'] } },
+					},
+					{
+						displayName: 'Size Names or IDs',
+						name: 'sizes',
+						type: 'multiOptions',
+						default: [],
+						description: `The sizes to render, at most ${BULK_MAX_ITEMS}. Leave empty for every size the design has. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.`,
+						typeOptions: {
+							loadOptionsMethod: 'getSizes',
+							loadOptionsDependsOn: ['designId.value'],
+						},
+						displayOptions: { show: { '/operation': ['generateAllSizes'] } },
+					},
+				],
 			},
 			{
 				displayName: 'Design Name',
@@ -475,16 +493,17 @@ async function prepareRender(this: IExecuteFunctions, i: number) {
 		throw new NodeOperationError(this.getNode(), built.message, { itemIndex: i });
 	}
 	const overrides = built.overrides;
+	const options = this.getNodeParameter('options', i, {}) as IDataObject;
 	const picked = String(this.getNodeParameter('format', i, 'png'));
 	const format = (RENDER_FORMATS as readonly string[]).includes(picked) ? picked : 'png';
 	const formatParams: IDataObject = { format };
 	if (format === 'jpeg') {
-		const q = toNumber(this.getNodeParameter('quality', i, undefined));
+		const q = toNumber(options.quality);
 		if (q !== undefined) {
 			formatParams.quality = Math.min(QUALITY_MAX, Math.max(QUALITY_MIN, Math.round(q)));
 		}
 	}
-	return { designId, ...design, overrides, format, formatParams };
+	return { designId, ...design, overrides, format, formatParams, options };
 }
 
 const clampMinutes = (v: unknown) =>
@@ -494,12 +513,10 @@ const clampMinutes = (v: unknown) =>
 	);
 
 async function generateImage(this: IExecuteFunctions, i: number): Promise<INodeExecutionData> {
-	const { designId, renderCode, overrides, format, formatParams } = await prepareRender.call(
-		this,
-		i,
-	);
+	const { designId, renderCode, overrides, format, formatParams, options } =
+		await prepareRender.call(this, i);
 	const qs: IDataObject = { ...formatParams };
-	const size = this.getNodeParameter('size', i, '') as string;
+	const size = String(options.size ?? '');
 	if (size && size !== MAIN_SIZE) qs.variation = size;
 	const output = this.getNodeParameter('output', i, DELIVERY.FILE) as string;
 	const delivery = toRenderDelivery(output);
@@ -553,11 +570,11 @@ interface BulkRow {
 }
 
 async function generateAllSizes(this: IExecuteFunctions, i: number): Promise<INodeExecutionData> {
-	const { designId, renderCode, variations, overrides, formatParams } = await prepareRender.call(
-		this,
-		i,
-	);
-	const picked = ((this.getNodeParameter('sizes', i, []) as string[]) ?? []).filter(Boolean);
+	const { designId, renderCode, variations, overrides, formatParams, options } =
+		await prepareRender.call(this, i);
+	const raw = options.sizes;
+	const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? raw.split(',') : [];
+	const picked = list.map((s) => String(s).trim()).filter(Boolean);
 	let sizes = picked.length ? picked : variations.map((v) => v.id).filter(Boolean);
 	if (!sizes.length) sizes = ['master'];
 	if (sizes.length > BULK_MAX_ITEMS) {
